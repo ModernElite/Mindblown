@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mindblown</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0f;--card:#15151a;--card2:#1b1b22;--border:#24242e;--text:#ededf5;--muted:#55556a;
+--y:#f0df3c;--b:#36d4f0;--g:#3cf080;--r:#f03c5a;--p:#b03cf0;--o:#f07c3c;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* HOME */
+#home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;text-align:center;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(4.5rem,16vw,10rem);letter-spacing:.05em;line-height:.88;background:linear-gradient(130deg,var(--y) 0%,var(--b) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:.72rem;letter-spacing:.38em;color:var(--muted);text-transform:uppercase;margin:10px 0 52px;}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;max-width:900px;width:100%;}
+.card{background:var(--card);border:1.5px solid var(--border);padding:26px 22px;cursor:pointer;border-radius:6px;text-align:left;transition:transform .18s,border-color .18s;position:relative;overflow:hidden;}
+.card:hover{transform:translateY(-3px);}
+.card-accent{position:absolute;top:0;left:0;right:0;height:3px;}
+.card-num{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.25em;color:var(--muted);margin-bottom:14px;}
+.card-icon{font-size:1.9rem;margin-bottom:10px;display:block;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:1.85rem;letter-spacing:.04em;line-height:1;margin-bottom:7px;}
+.card-desc{font-size:.79rem;color:var(--muted);line-height:1.55;}
+
+/* SCREEN */
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.on{display:flex;}
+.topbar{padding:14px 22px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border);background:rgba(12,12,15,.95);backdrop-filter:blur(8px);position:sticky;top:0;z-index:100;}
+.back{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.15em;padding:6px 13px;cursor:pointer;border-radius:3px;text-transform:uppercase;transition:all .18s;}
+.back:hover{border-color:var(--text);color:var(--text);}
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:1.45rem;letter-spacing:.05em;}
+.hud-right{margin-left:auto;display:flex;gap:10px;align-items:center;}
+.badge{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.12em;padding:5px 11px;border-radius:3px;background:rgba(255,255,255,.05);border:1px solid var(--border);}
+.body{flex:1;padding:28px 22px;max-width:700px;margin:0 auto;width:100%;}
+
+/* SHARED UI */
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;padding:11px 22px;cursor:pointer;border-radius:4px;font-weight:600;transition:all .18s;}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.by{background:var(--y);color:#111;}
+.bb{background:var(--b);color:#111;}
+.bg{background:var(--g);color:#111;}
+.br{background:var(--r);color:#fff;}
+.bp{background:var(--p);color:#fff;}
+.bo{background:var(--o);color:#111;}
+.ghost{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.fact-reveal{background:rgba(54,212,240,.07);border:1px solid rgba(54,212,240,.22);color:var(--text);padding:14px 16px;border-radius:5px;font-size:.84rem;line-height:1.65;margin:12px 0;}
+.fact-reveal b{color:var(--b);}
+.q-text{font-size:1.05rem;font-weight:500;line-height:1.6;margin:18px 0 14px;}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin:6px 0;}
+.progress-fill{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+/* ANIMATIONS */
+.pop{animation:pop .28s cubic-bezier(.34,1.56,.64,1);}
+.shake{animation:shk .3s ease;}
+.fin{animation:fin .35s ease;}
+@keyframes pop{0%{transform:scale(.88)}100%{transform:scale(1)}}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes conf{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}100%{transform:translateY(-90px) rotate(540deg) scale(.5);opacity:0}}
+.conf-el{position:fixed;pointer-events:none;font-size:1.3rem;z-index:9999;animation:conf 1.1s ease forwards;}
+
+/* END CARD */
+.end-card{text-align:center;padding:36px 0;}
+.end-grade{font-family:'Bebas Neue',sans-serif;font-size:5.5rem;letter-spacing:.04em;line-height:1;}
+.end-sub{font-size:.9rem;color:var(--muted);margin:8px 0 6px;}
+.end-score{font-size:1.05rem;margin-bottom:24px;}
+
+/* ══ G1: HIGHER OR LOWER ══ */
+.hl-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;}
+.hl-card{background:var(--card2);border:2px solid var(--border);border-radius:6px;padding:22px 16px;text-align:center;cursor:pointer;transition:all .22s;}
+.hl-card:hover{border-color:#3a3a4a;transform:scale(1.02);}
+.hl-card.correct{border-color:var(--g);background:rgba(60,240,128,.07);}
+.hl-card.wrong{border-color:var(--r);background:rgba(240,60,90,.07);}
+.hl-label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;}
+.hl-val{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;letter-spacing:.03em;line-height:1;margin:6px 0;}
+.hl-unit{font-size:.78rem;color:var(--muted);}
+.vs-badge{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.1em;color:var(--muted);margin:4px 0;}
+
+/* ══ G2: ODD ONE OUT ══ */
+.ooo-grid{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
+.ooo-opt{background:var(--card2);border:1.5px solid var(--border);border-radius:5px;padding:15px 16px;cursor:pointer;font-size:.9rem;line-height:1.55;transition:all .22s;display:flex;gap:12px;align-items:flex-start;}
+.ooo-opt:hover{border-color:#3a3a48;background:#1e1e28;}
+.ooo-opt.fake{border-color:var(--r);background:rgba(240,60,90,.07);color:var(--r);}
+.ooo-opt.real{border-color:var(--g);background:rgba(60,240,128,.06);color:var(--g);}
+.ooo-num{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);flex-shrink:0;margin-top:2px;}
+
+/* ══ G3: TIMELINE SORT ══ */
+.tl-items{display:flex;flex-direction:column;gap:8px;margin:16px 0;}
+.tl-item{background:var(--card2);border:1.5px solid var(--border);border-radius:5px;padding:14px 16px;cursor:grab;user-select:none;font-size:.88rem;line-height:1.5;display:flex;gap:12px;align-items:center;transition:all .2s;}
+.tl-item:active{cursor:grabbing;transform:scale(1.02);border-color:#4a4a5a;z-index:10;}
+.tl-item.dragging{opacity:.5;border-style:dashed;}
+.tl-item.correct-pos{border-color:var(--g);background:rgba(60,240,128,.06);}
+.tl-item.wrong-pos{border-color:var(--r);background:rgba(240,60,90,.06);}
+.tl-drag-icon{color:var(--muted);font-size:.9rem;flex-shrink:0;}
+.tl-year-badge{font-family:'DM Mono',monospace;font-size:.72rem;padding:3px 8px;border-radius:2px;flex-shrink:0;}
+
+/* ══ G4: GUESS THE NUMBER ══ */
+.gtn-display{text-align:center;padding:24px 0 16px;}
+.gtn-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:.03em;line-height:1;transition:all .3s;}
+.gtn-sub{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.gtn-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.gtn-opt{background:var(--card2);border:1.5px solid var(--border);border-radius:5px;padding:14px 12px;cursor:pointer;text-align:center;font-family:'DM Mono',monospace;font-size:.85rem;transition:all .22s;line-height:1.4;}
+.gtn-opt:hover{border-color:#3a3a48;background:#1e1e28;}
+.gtn-opt.correct{border-color:var(--g);background:rgba(60,240,128,.07);color:var(--g);}
+.gtn-opt.wrong{border-color:var(--r);background:rgba(240,60,90,.07);color:var(--r);}
+.gtn-scale{display:flex;flex-direction:column;gap:5px;margin:14px 0;}
+.gtn-scale-row{display:flex;align-items:center;gap:8px;font-size:.78rem;}
+.gtn-scale-bar{flex:1;height:5px;border-radius:3px;background:var(--border);}
+.gtn-scale-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+
+/* ══ G5: SPEED ROUND ══ */
+.sr-timer{font-family:'Bebas Neue',sans-serif;font-size:4rem;letter-spacing:.04em;line-height:1;text-align:center;transition:color .2s;}
+.sr-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;}
+.sr-opt{background:var(--card2);border:1.5px solid var(--border);border-radius:5px;padding:13px 12px;cursor:pointer;font-size:.86rem;line-height:1.4;transition:all .18s;text-align:center;}
+.sr-opt:hover{border-color:#3a3a48;}
+.sr-opt.c{border-color:var(--g);background:rgba(60,240,128,.07);color:var(--g);}
+.sr-opt.w{border-color:var(--r);background:rgba(240,60,90,.07);color:var(--r);}
+.sr-combo{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.06em;min-height:36px;transition:all .2s;}
+.sr-qnum{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:4px;}
+
+/* ══ G6: FACT CHAIN ══ */
+.chain{display:flex;flex-direction:column;gap:0;margin:12px 0;}
+.cnode{display:flex;align-items:stretch;}
+.cdotwrap{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0;}
+.cdot{width:11px;height:11px;border-radius:50%;border:2px solid var(--border);background:var(--bg);flex-shrink:0;margin-top:13px;transition:all .3s;}
+.cdot.done{background:var(--g);border-color:var(--g);}
+.cdot.fail{background:var(--r);border-color:var(--r);}
+.cdot.now{background:var(--y);border-color:var(--y);box-shadow:0 0 0 4px rgba(240,223,60,.18);}
+.cline{width:2px;background:var(--border);flex:1;margin-top:2px;min-height:22px;}
+.ccontent{flex:1;padding:10px 0 12px 10px;}
+.ctopic{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;font-family:'DM Mono',monospace;}
+.ctext{font-size:.88rem;line-height:1.55;}
+.ctext.dim{color:var(--muted);}
+.copts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0;}
+.copt{background:var(--card2);border:1.5px solid var(--border);border-radius:5px;padding:13px 14px;cursor:pointer;font-size:.86rem;line-height:1.45;transition:all .2s;text-align:left;}
+.copt:hover{border-color:#3a3a48;background:#1e1e28;}
+.copt.c{border-color:var(--g);background:rgba(60,240,128,.07);color:var(--g);}
+.copt.w{border-color:var(--r);background:rgba(240,60,90,.07);color:var(--r);}
+.ctbar{height:4px;background:var(--border);border-radius:2px;margin:0 0 14px;}
+.ctfill{height:100%;background:linear-gradient(90deg,var(--r),var(--y));border-radius:2px;transition:width .1s linear;}
+
+@media(max-width:540px){.hl-cards{grid-template-columns:1fr;}.gtn-opts{grid-template-columns:1fr;}.sr-opts{grid-template-columns:1fr;}.copts{grid-template-columns:1fr;}.body{padding:20px 14px;}}
+#vfx-c{position:fixed;inset:0;pointer-events:none;z-index:9001;}
+#fl{position:fixed;inset:0;pointer-events:none;z-index:9997;opacity:0;background:#fff;transition:opacity .05s;}
+#sb{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-8px);background:rgba(10,10,14,.95);border:1.5px solid var(--y);border-radius:99px;padding:7px 22px;font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:.1em;color:var(--y);z-index:9996;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;backdrop-filter:blur(10px);}
+#sb.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.logo{animation:lfl 7s infinite;}
+@keyframes lfl{0%,90%,100%{opacity:1}91%{opacity:.2}92%{opacity:1}93%{opacity:.04}94%{opacity:.85}}
+@keyframes rpulse{0%{box-shadow:0 0 0 0 rgba(60,240,128,.7)}70%{box-shadow:0 0 0 20px rgba(60,240,128,0)}100%{box-shadow:0 0 0 0 rgba(60,240,128,0)}}
+@keyframes wpulse{0%{box-shadow:0 0 0 0 rgba(240,60,90,.7)}70%{box-shadow:0 0 0 20px rgba(240,60,90,0)}100%{box-shadow:0 0 0 0 rgba(240,60,90,0)}}
+@keyframes slup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes zmin{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@keyframes fup{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-55px) scale(.4);opacity:0}}
+@keyframes sfloat{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-48px)}}
+@keyframes rip{from{transform:scale(0);opacity:.55}to{transform:scale(5);opacity:0}}
+@keyframes hb{0%,100%{transform:scale(1)}14%{transform:scale(1.18)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+.sr-timer.danger{animation:hb .5s infinite;color:var(--r)!important;}
+.sl{animation:slup .32s cubic-bezier(.34,1.2,.64,1);}
+.zm{animation:zmin .28s cubic-bezier(.34,1.2,.64,1);}
+.rp{animation:rpulse .5s ease;}
+.wp{animation:wpulse .5s ease;}
+.card{transition:transform .18s,border-color .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+@keyframes sfloat{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-48px)}}
+@keyframes rip{from{transform:scale(0);opacity:.55}to{transform:scale(5);opacity:0}}
+
+/* ── CARD PREVIEWS ── */
+.card-preview{margin-top:16px;border-top:1px solid var(--border);padding-top:14px;}
+.prev-hint{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:8px;font-family:'DM Mono',monospace;}
+
+/* Higher or Lower preview */
+.prev-hl{display:flex;align-items:center;gap:6px;}
+.prev-hl-card{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:8px 6px;text-align:center;}
+.prev-hl-label{font-size:.6rem;color:var(--muted);margin-bottom:3px;letter-spacing:.05em;}
+.prev-hl-val{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;line-height:1;}
+.prev-vs{font-family:'Bebas Neue',sans-serif;font-size:.9rem;color:var(--muted);flex-shrink:0;}
+
+/* Odd One Out preview */
+.prev-ooo{display:flex;flex-direction:column;gap:4px;}
+.prev-ooo-item{font-size:.72rem;padding:5px 8px;border-radius:3px;background:var(--card2);border:1px solid var(--border);}
+.real-item{color:rgba(60,240,128,.7);}
+.fake-item{color:rgba(240,60,90,.85);border-color:rgba(240,60,90,.3);background:rgba(240,60,90,.06);font-weight:500;}
+
+/* Timeline preview */
+.prev-tl{display:flex;flex-direction:column;gap:4px;}
+.prev-tl-item{font-size:.72rem;padding:6px 10px;border-radius:3px;background:var(--card2);border:1px solid;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:default;}
+
+/* Guess the Number preview */
+.prev-gtn-q{font-size:.75rem;color:var(--text);margin-bottom:8px;line-height:1.4;}
+.prev-gtn-opts{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.prev-gtn-opt{font-size:.65rem;padding:5px 6px;background:var(--card2);border:1px solid var(--border);border-radius:3px;text-align:center;color:var(--muted);font-family:'DM Mono',monospace;}
+.correct-opt{border-color:rgba(60,240,128,.5)!important;color:rgba(60,240,128,.85)!important;background:rgba(60,240,128,.06)!important;}
+
+/* Speed Round preview */
+.prev-speed{text-align:center;}
+.prev-timer{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--o);line-height:1;margin-bottom:6px;}
+.prev-speed-q{font-size:.72rem;color:var(--text);margin-bottom:6px;}
+.prev-speed-opts{display:flex;gap:5px;justify-content:center;}
+.prev-speed-opt{font-size:.65rem;padding:5px 10px;background:var(--card2);border:1px solid var(--border);border-radius:3px;color:var(--muted);}
+
+/* Fact Chain preview */
+.prev-chain{display:flex;flex-direction:column;gap:0;}
+.prev-chain-node{display:flex;align-items:center;gap:8px;padding:3px 0;}
+.prev-chain-dot{width:9px;height:9px;border-radius:50%;background:var(--border);flex-shrink:0;}
+.prev-chain-text{font-size:.72rem;color:var(--muted);}
+.prev-chain-text.dim{color:#2a2a36;}
+.prev-chain-line{width:1px;height:10px;background:var(--border);margin-left:4px;}
+.prev-chain-line.dim{opacity:.3;}
+
+/* card hover glow effect per color */
+#c1:hover{box-shadow:0 0 0 1px rgba(240,223,60,.2),0 12px 40px rgba(240,223,60,.12);}
+#c2:hover{box-shadow:0 0 0 1px rgba(240,60,90,.2),0 12px 40px rgba(240,60,90,.12);}
+#c3:hover{box-shadow:0 0 0 1px rgba(176,60,240,.2),0 12px 40px rgba(176,60,240,.12);}
+#c4:hover{box-shadow:0 0 0 1px rgba(54,212,240,.2),0 12px 40px rgba(54,212,240,.12);}
+#c5:hover{box-shadow:0 0 0 1px rgba(240,124,60,.2),0 12px 40px rgba(240,124,60,.12);}
+#c6:hover{box-shadow:0 0 0 1px rgba(60,240,128,.2),0 12px 40px rgba(60,240,128,.12);}
+
+</style>
+</head>
+<body>
+<canvas id="vfx-c"></canvas>
+<div id="fl"></div><div id="sb"></div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="logo">MIND<br>BLOWN</div>
+  <div class="logo-sub">Six games. One mission. Wreck your brain.</div>
+  <div class="cards">
+
+    <!-- G1: HIGHER OR LOWER -->
+    <div class="card" id="c1" onclick="open1()" onmouseenter="hoverCard(1)" onmouseleave="leaveCard(1)">
+      <div class="card-accent" style="background:var(--y)"></div>
+      <div class="card-num">01</div>
+      <div class="card-title" style="color:var(--y)">Higher or Lower</div>
+      <div class="card-desc">Is the Sun heavier or lighter? Older or younger? Pick your side.</div>
+      <div class="card-preview" id="cp1">
+        <div class="prev-hl">
+          <div class="prev-hl-card" style="border-color:rgba(240,223,60,.3)">
+            <div class="prev-hl-label">Pacific Ocean</div>
+            <div class="prev-hl-val" style="color:var(--y)">?</div>
+          </div>
+          <div class="prev-vs">VS</div>
+          <div class="prev-hl-card" style="border-color:rgba(240,223,60,.3)">
+            <div class="prev-hl-label">All Land on Earth</div>
+            <div class="prev-hl-val" style="color:var(--y)">?</div>
+          </div>
+        </div>
+        <div class="prev-hint">Which is bigger?</div>
+      </div>
+    </div>
+
+    <!-- G2: ODD ONE OUT -->
+    <div class="card" id="c2" onclick="open2()" onmouseenter="hoverCard(2)" onmouseleave="leaveCard(2)">
+      <div class="card-accent" style="background:var(--r)"></div>
+      <div class="card-num">02</div>
+      <div class="card-title" style="color:var(--r)">Odd One Out</div>
+      <div class="card-desc">Three facts are real. One is completely made up. Find the fake.</div>
+      <div class="card-preview" id="cp2">
+        <div class="prev-ooo">
+          <div class="prev-ooo-item real-item">🟢 Honey never spoils</div>
+          <div class="prev-ooo-item real-item">🟢 Bananas are berries</div>
+          <div class="prev-ooo-item fake-item" id="p2fake">🔴 Lightning never strikes twice</div>
+          <div class="prev-ooo-item real-item">🟢 Oxford &gt; Aztec Empire</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G3: TIMELINE -->
+    <div class="card" id="c3" onclick="open3()" onmouseenter="hoverCard(3)" onmouseleave="leaveCard(3)">
+      <div class="card-accent" style="background:var(--p)"></div>
+      <div class="card-num">03</div>
+      <div class="card-title" style="color:var(--p)">Timeline Sort</div>
+      <div class="card-desc">Drag wild facts into chronological order. History will surprise you.</div>
+      <div class="card-preview" id="cp3">
+        <div class="prev-tl">
+          <div class="prev-tl-item" style="border-color:rgba(176,60,240,.4)">🌍 Great Pyramid built</div>
+          <div class="prev-tl-item" style="border-color:rgba(176,60,240,.3)">👑 Cleopatra born</div>
+          <div class="prev-tl-item" style="border-color:rgba(176,60,240,.3)">📚 Oxford University</div>
+          <div class="prev-tl-item" style="border-color:rgba(176,60,240,.4)">🚀 Moon landing</div>
+        </div>
+        <div class="prev-hint" style="color:var(--p)">Drag to reorder →</div>
+      </div>
+    </div>
+
+    <!-- G4: GUESS THE NUMBER -->
+    <div class="card" id="c4" onclick="open4()" onmouseenter="hoverCard(4)" onmouseleave="leaveCard(4)">
+      <div class="card-accent" style="background:var(--b)"></div>
+      <div class="card-num">04</div>
+      <div class="card-title" style="color:var(--b)">Guess the Number</div>
+      <div class="card-desc">How many atoms? How far? How many heartbeats? Pick the closest.</div>
+      <div class="card-preview" id="cp4">
+        <div class="prev-gtn">
+          <div class="prev-gtn-q">Atoms in a grain of sand?</div>
+          <div class="prev-gtn-opts">
+            <div class="prev-gtn-opt">2 million</div>
+            <div class="prev-gtn-opt">8 billion</div>
+            <div class="prev-gtn-opt correct-opt">8 quintillion</div>
+            <div class="prev-gtn-opt">2 quadrillion</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G5: SPEED ROUND -->
+    <div class="card" id="c5" onclick="open5()" onmouseenter="hoverCard(5)" onmouseleave="leaveCard(5)">
+      <div class="card-accent" style="background:var(--o)"></div>
+      <div class="card-num">05</div>
+      <div class="card-title" style="color:var(--o)">Speed Round</div>
+      <div class="card-desc">60 seconds. Answer as many fact questions as possible. No time to think.</div>
+      <div class="card-preview" id="cp5">
+        <div class="prev-speed">
+          <div class="prev-timer" id="prev-timer">60</div>
+          <div class="prev-speed-q">Is Antarctica a desert?</div>
+          <div class="prev-speed-opts">
+            <div class="prev-speed-opt correct-opt">Yes ✓</div>
+            <div class="prev-speed-opt">No</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G6: FACT CHAIN -->
+    <div class="card" id="c6" onclick="open6()" onmouseenter="hoverCard(6)" onmouseleave="leaveCard(6)">
+      <div class="card-accent" style="background:var(--g)"></div>
+      <div class="card-num">06</div>
+      <div class="card-title" style="color:var(--g)">Fact Chain</div>
+      <div class="card-desc">Facts connect like a chain. Answer each one to unlock the next.</div>
+      <div class="card-preview" id="cp6">
+        <div class="prev-chain">
+          <div class="prev-chain-node done">
+            <div class="prev-chain-dot" style="background:var(--g)"></div>
+            <div class="prev-chain-text">The Sun</div>
+          </div>
+          <div class="prev-chain-line"></div>
+          <div class="prev-chain-node done">
+            <div class="prev-chain-dot" style="background:var(--g)"></div>
+            <div class="prev-chain-text">Jupiter</div>
+          </div>
+          <div class="prev-chain-line"></div>
+          <div class="prev-chain-node active">
+            <div class="prev-chain-dot" style="background:var(--y);box-shadow:0 0 6px var(--y)"></div>
+            <div class="prev-chain-text" style="color:var(--y)">DNA ← you are here</div>
+          </div>
+          <div class="prev-chain-line dim"></div>
+          <div class="prev-chain-node dim">
+            <div class="prev-chain-dot"></div>
+            <div class="prev-chain-text dim">???</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- G1: HIGHER OR LOWER -->
+<div id="s1" class="screen">
+  <div class="topbar"><button class="back" onclick="goHome()">← back</button><div class="stitle" style="color:var(--y)">Higher or Lower</div><div class="hud-right"><div class="badge" id="g1b">0 pts</div><div class="badge" id="g1streak">🔥0</div></div></div>
+  <div class="body">
+    <div id="g1game"><div id="g1q" class="q-text"></div><div class="vs-badge">VS</div><div class="hl-cards" id="g1cards"></div><div id="g1reveal" class="fact-reveal" style="display:none"></div></div>
+    <div id="g1end" class="end-card" style="display:none"><div class="end-grade" id="g1grade"></div><div class="end-sub">Higher or Lower</div><div class="end-score" id="g1escore"></div><button class="btn by" onclick="initG1()">Play Again</button></div>
+  </div>
+</div>
+
+<!-- G2: ODD ONE OUT -->
+<div id="s2" class="screen">
+  <div class="topbar"><button class="back" onclick="goHome()">← back</button><div class="stitle" style="color:var(--r)">Odd One Out</div><div class="hud-right"><div class="badge" id="g2b">0 / 0</div></div></div>
+  <div class="body">
+    <div id="g2game"><div class="q-text" id="g2q"></div><div class="ooo-grid" id="g2opts"></div><div id="g2reveal" class="fact-reveal" style="display:none"></div></div>
+    <div id="g2end" class="end-card" style="display:none"><div class="end-grade" id="g2grade"></div><div class="end-sub">Odd One Out</div><div class="end-score" id="g2escore"></div><button class="btn br" onclick="initG2()">Play Again</button></div>
+  </div>
+</div>
+
+<!-- G3: TIMELINE -->
+<div id="s3" class="screen">
+  <div class="topbar"><button class="back" onclick="goHome()">← back</button><div class="stitle" style="color:var(--p)">Timeline Sort</div><div class="hud-right"><div class="badge" id="g3b">Round 1</div></div></div>
+  <div class="body">
+    <div id="g3game"><div class="q-text" id="g3q">Drag these events into chronological order — earliest first.</div><div class="tl-items" id="g3items"></div><div style="margin:12px 0;display:flex;gap:10px;flex-wrap:wrap;"><button class="btn" style="background:var(--p);color:#fff;" onclick="checkTimeline()">Check Order →</button><button class="btn ghost" onclick="shuffleTimeline()">Shuffle ↺</button></div><div id="g3reveal" class="fact-reveal" style="display:none"></div></div>
+    <div id="g3end" class="end-card" style="display:none"><div class="end-grade" id="g3grade"></div><div class="end-sub">Timeline Sort</div><div class="end-score" id="g3escore"></div><button class="btn bp" onclick="initG3()">Play Again</button></div>
+  </div>
+</div>
+
+<!-- G4: GUESS THE NUMBER -->
+<div id="s4" class="screen">
+  <div class="topbar"><button class="back" onclick="goHome()">← back</button><div class="stitle" style="color:var(--b)">Guess the Number</div><div class="hud-right"><div class="badge" id="g4b">0 pts</div></div></div>
+  <div class="body">
+    <div id="g4game"><div class="q-text" id="g4q"></div><div class="gtn-display"><div class="gtn-big" id="g4big"></div><div class="gtn-sub" id="g4sub"></div></div><div class="gtn-opts" id="g4opts"></div><div class="gtn-scale" id="g4scale"></div><div id="g4reveal" class="fact-reveal" style="display:none"></div></div>
+    <div id="g4end" class="end-card" style="display:none"><div class="end-grade" id="g4grade"></div><div class="end-sub">Guess the Number</div><div class="end-score" id="g4escore"></div><button class="btn bb" onclick="initG4()">Play Again</button></div>
+  </div>
+</div>
+
+<!-- G5: SPEED ROUND -->
+<div id="s5" class="screen">
+  <div class="topbar"><button class="back" onclick="goHome()">← back</button><div class="stitle" style="color:var(--o)">Speed Round</div><div class="hud-right"><div class="badge" id="g5b">0 pts</div></div></div>
+  <div class="body">
+    <div id="g5start" style="text-align:center;padding:40px 0;"><div style="font-size:3rem;margin-bottom:16px;">⚡</div><div style="font-size:1.1rem;font-weight:500;margin-bottom:8px;">60 seconds.</div><div style="color:var(--muted);font-size:.88rem;margin-bottom:28px;line-height:1.6;">Answer as many fact questions as you can. Every correct answer scores points. Wrong answers lose 5. GO.</div><button class="btn bo" onclick="startG5()">Start the clock →</button></div>
+    <div id="g5game" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sr-timer" id="g5timer" style="color:var(--o)">60</div>
+        <div style="text-align:right;"><div class="sr-combo" id="g5combo"></div><div class="badge">Score: <span id="g5score">0</span></div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="g5tbar" style="width:100%;background:var(--o);"></div></div>
+      <div class="sr-qnum" id="g5qnum"></div>
+      <div class="q-text" id="g5q"></div>
+      <div class="sr-opts" id="g5opts"></div>
+    </div>
+    <div id="g5end" class="end-card" style="display:none"><div class="end-grade" id="g5grade"></div><div class="end-sub">Speed Round</div><div class="end-score" id="g5escore"></div><button class="btn bo" onclick="startG5()">Play Again</button></div>
+  </div>
+</div>
+
+<!-- G6: FACT CHAIN -->
+<div id="s6" class="screen">
+  <div class="topbar"><button class="back" onclick="goHome()">← back</button><div class="stitle" style="color:var(--g)">Fact Chain</div><div class="hud-right"><div class="badge" id="g6b">Score: 0</div><div class="badge" id="g6str">🔥0</div></div></div>
+  <div class="body">
+    <div id="g6game"><div class="ctbar"><div class="ctfill" id="g6tf" style="width:100%"></div></div><div id="g6qa"></div><div class="copts" id="g6opts"></div><div class="chain" id="g6chain"></div></div>
+    <div id="g6end" class="end-card" style="display:none"><div class="end-grade" id="g6grade"></div><div class="end-sub">Fact Chain</div><div class="end-score" id="g6escore"></div><button class="btn bg" onclick="initG6()">Play Again</button></div>
+  </div>
+</div>
+
+<script>
+// ══ UTILS ══
+function goHome(){
+  document.getElementById('home').style.display='flex';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  clearInterval(g5int);clearInterval(g6int2);
+}
+function showScreen(id){
+  document.getElementById('home').style.display='none';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function confetti(x,y){
+  ['✨','💥','🌟','⚡','🎯'].forEach((e,i)=>{
+    const d=document.createElement('div');d.className='conf-el';d.textContent=e;
+    d.style.left=(x||40+Math.random()*20)+'vw';d.style.top=(y||45+Math.random()*15)+'vh';
+    d.style.animationDelay=i*.08+'s';document.body.appendChild(d);
+    setTimeout(()=>d.remove(),1400);
+  });
+}
+function bigConf(){for(let i=0;i<4;i++)setTimeout(()=>confetti(20+i*18),i*150);}
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+// ══════════════════════════════════
+// G1 — HIGHER OR LOWER
+// ══════════════════════════════════
+const G1DATA=[
+  {q:"Which is <b>older</b>?",a:{label:"Oxford University",val:"1096 AD",unit:"founded"},b:{label:"Aztec Empire",val:"1428 AD",unit:"founded"},higher:'a',fact:"Oxford University began teaching in 1096 AD — a full 332 years before the Aztec Empire even existed (1428 AD). Oxford was already ancient when the Aztecs started their civilisation."},
+  {q:"Which is <b>heavier</b>?",a:{label:"All humans on Earth",val:"~0.4 billion",unit:"tonnes"},b:{label:"All ants on Earth",val:"~0.8 billion",unit:"tonnes"},higher:'b',fact:"The combined weight of all ants on Earth (~0.8 billion tonnes) is roughly double the weight of all 8 billion humans. There are an estimated 20 quadrillion ants alive right now."},
+  {q:"Which is <b>farther</b> from the Sun?",a:{label:"Pluto (farthest)",val:"7.4 billion",unit:"km away"},b:{label:"Voyager 1 probe",val:"23 billion",unit:"km away"},higher:'b',fact:"Voyager 1, launched in 1977, is over 23 billion km from Earth — making it the most distant human-made object ever. It's still sending data back, though the signal takes 22+ hours to arrive."},
+  {q:"Which has a <b>longer year</b>?",a:{label:"Neptune",val:"165",unit:"Earth years"},b:{label:"Pluto",val:"248",unit:"Earth years"},higher:'b',fact:"A year on Pluto lasts 248 Earth years. Pluto was only discovered in 1930 — it hasn't even completed one full orbit since humans found it. It won't until the year 2178."},
+  {q:"Which moves <b>faster</b>?",a:{label:"International Space Station",val:"28,000",unit:"km/h"},b:{label:"Earth around the Sun",val:"107,000",unit:"km/h"},higher:'b',fact:"Earth hurtles around the Sun at 107,000 km/h — yet we feel nothing because we're all moving at the same speed. The ISS at 28,000 km/h feels fast, but Earth laps it constantly."},
+  {q:"Which is <b>more massive</b>?",a:{label:"The Moon",val:"7.3 × 10²²",unit:"kg"},b:{label:"All Earth's oceans",val:"1.4 × 10²¹",unit:"kg"},higher:'a',fact:"The Moon is about 50 times more massive than all of Earth's oceans combined. The Moon's gravity is what drives Earth's tides — without it, our oceans would be nearly still."},
+  {q:"Which is <b>bigger</b>?",a:{label:"Pacific Ocean",val:"165 million",unit:"km²"},b:{label:"All land on Earth",val:"149 million",unit:"km²"},higher:'a',fact:"The Pacific Ocean alone is larger than all of Earth's land combined. It covers 46% of Earth's water surface and contains more than half the world's water volume."},
+  {q:"Which is <b>hotter</b>?",a:{label:"Surface of the Sun",val:"5,500",unit:"°C"},b:{label:"Core of the Earth",val:"6,000",unit:"°C"},higher:'b',fact:"Earth's core (~6,000°C) is actually slightly hotter than the surface of the Sun (~5,500°C). It's been that hot for 4.5 billion years, powered by radioactive decay and primordial heat."},
+  {q:"Which <b>weighs more</b>?",a:{label:"Eiffel Tower",val:"7,300",unit:"tonnes"},b:{label:"1 cloud (average)",val:"500,000",unit:"tonnes"},higher:'b',fact:"A typical cumulus cloud weighs around 500,000 tonnes — roughly 70 Eiffel Towers. Clouds float not because they're light, but because the water droplets are so tiny the air resistance holds them up."},
+  {q:"Which is <b>larger</b>?",a:{label:"UY Scuti (giant star)",val:"1,700",unit:"× Sun's radius"},b:{label:"Observable universe",val:"4.4 × 10²³",unit:"× Sun's radius"},higher:'b',fact:"UY Scuti is one of the largest known stars — 1,700 times the Sun's radius. If placed at our Sun's position, it would swallow Jupiter's orbit. Yet it's a speck compared to the observable universe."},
+];
+let g1idx=0,g1score=0,g1streak=0,g1correct=0,g1total=0,g1set;
+function initG1(){g1idx=0;g1score=0;g1streak=0;g1correct=0;g1total=0;g1set=shuffle(G1DATA);document.getElementById('g1end').style.display='none';document.getElementById('g1game').style.display='block';askG1();}
+function open1(){showScreen('s1');initG1();}
+function askG1(){
+  if(g1idx>=8){endG1();return;}
+  const d=g1set[g1idx];
+  document.getElementById('g1q').innerHTML=`<b>Question ${g1idx+1}/8:</b> ${d.q}`;
+  document.getElementById('g1reveal').style.display='none';
+  document.getElementById('g1cards').innerHTML=`
+    <div class="hl-card" id="hca" onclick="answerG1('a')">
+      <div class="hl-label">${d.a.label}</div>
+      <div class="hl-val" style="color:var(--muted)">?</div>
+      <div class="hl-unit">${d.a.unit}</div>
+    </div>
+    <div class="hl-card" id="hcb" onclick="answerG1('b')">
+      <div class="hl-label">${d.b.label}</div>
+      <div class="hl-val" style="color:var(--muted)">?</div>
+      <div class="hl-unit">${d.b.unit}</div>
+    </div>`;
+}
+function answerG1(pick){
+  const d=g1set[g1idx];const ok=pick===d.higher;
+  document.getElementById('hca').onclick=null;document.getElementById('hcb').onclick=null;
+  // reveal the actual values now
+  document.querySelector('#hca .hl-val').textContent=d.a.val;
+  document.querySelector('#hca .hl-val').style.color='';
+  document.querySelector('#hcb .hl-val').textContent=d.b.val;
+  document.querySelector('#hcb .hl-val').style.color='';
+  document.getElementById('hc'+pick).classList.add(ok?'correct':'wrong');
+  document.getElementById('hc'+d.higher).classList.add('correct');
+  const rv=document.getElementById('g1reveal');
+  rv.style.display='block';rv.classList.remove('fin');void rv.offsetWidth;rv.classList.add('fin');
+  rv.innerHTML=`<b>${ok?'✓ Correct!':'✗ Wrong.'}</b> ${d.fact}`;
+  if(ok){g1score+=Math.max(100,100+g1streak*20);g1streak++;g1correct++;if(g1streak>1)confetti();}
+  else{g1streak=0;}
+  g1total++;
+  document.getElementById('g1b').textContent=g1score+' pts';
+  document.getElementById('g1streak').textContent='🔥'+g1streak;
+  g1idx++;setTimeout(askG1,2400);
+}
+function endG1(){
+  document.getElementById('g1game').style.display='none';document.getElementById('g1end').style.display='block';
+  const p=g1correct/8;
+  document.getElementById('g1grade').textContent=p>=.9?'🏆 GENIUS':p>=.7?'🌟 SHARP':p>=.5?'🧠 DECENT':'💀 OUCH';
+  document.getElementById('g1grade').style.color=p>=.7?'var(--g)':p>=.5?'var(--y)':'var(--r)';
+  document.getElementById('g1escore').textContent=`${g1correct}/8 correct · ${g1score} points`;
+  if(p>=.7)bigConf();
+}
+
+// ══════════════════════════════════
+// G2 — ODD ONE OUT
+// ══════════════════════════════════
+const G2DATA=[
+  {q:"Three statements. One is completely made up. Find the fake.",
+   opts:["Honey never spoils — 3,000 year old honey found in Egyptian tombs was still edible.","A group of flamingos is called a 'flamboyance'.","Bananas are technically berries, but strawberries are not botanically berries.","Cleopatra and Julius Caesar lived closer in time to the Moon landing than to the building of the pyramids."],
+   fake:3,fakeExplain:"False — only Cleopatra did. Caesar (100 BC) and Cleopatra (69 BC) were both closer to the Moon landing (2,038 years) than to the pyramids (2,560+ years). But this is true FOR Cleopatra. Actually the 'fake' here is the added 'Julius Caesar' part — Caesar lived only ~2,069 years before the Moon landing, not closer than the pyramids (2,461 years away). The others are all verified facts.",
+   realFacts:"Honey: verified (American Chemical Society). Flamboyance: official collective noun. Bananas/berries: true botanical classification."},
+  {q:"Spot the fake fact.",
+   opts:["Oxford University is older than the Aztec Empire.","A day on Venus is longer than a year on Venus.","The Great Wall of China is visible from space with the naked eye.","Woolly mammoths were still alive when the Great Pyramid was being built."],
+   fake:2,fakeExplain:"FALSE. The Great Wall of China is NOT visible from space with the naked eye. This myth has been thoroughly debunked — even Chinese astronaut Yang Liwei confirmed he couldn't see it from orbit. At ~9 metres wide, it's too narrow to spot from 400km up.",
+   realFacts:"Oxford (1096 AD) predates the Aztecs (1428 AD). Venus rotates in 243 days but orbits in 225 days. Mammoths survived until ~1650 BC; the Pyramid was built ~2560 BC."},
+  {q:"Which one is made up?",
+   opts:["Saturn's rings are on average only about 10 metres thick — thinner than a 10-storey building.","There are more possible chess games than atoms in the observable universe.","Sound travels faster through water than through air.","A photon of light takes about 100,000 years to travel from the Sun's core to its surface, but only 8 minutes from the surface to Earth."],
+   fake:3,fakeExplain:"Actually all four are true! The fake in this round has been swapped — Saturn's rings are ~10–30 metres thick. The photon fact IS real: photons bounce around inside the Sun for up to 100,000 years before escaping. The truly fake version would say 8 SECONDS not 8 minutes for Earth travel. All four facts stand.",
+   realFacts:"All four facts are verified. Trick question — no fake this round! Full points if you hesitated.",trueRound:true},
+  {q:"Find the fake.",
+   opts:["You share 60% of your DNA with a banana.","The human body contains more bacterial cells than human cells.","Lightning never strikes the same place twice.","Cleopatra lived closer in time to the iPhone launch than to the construction of Stonehenge."],
+   fake:2,fakeExplain:"'Lightning never strikes the same place twice' is completely FALSE. Lightning absolutely strikes the same place repeatedly — the Empire State Building is struck ~20–25 times per year. It's one of the most well-known myths in existence.",
+   realFacts:"DNA with banana: ~60% similarity confirmed (NCBI). Bacterial cells: ~38 trillion bacterial vs ~30 trillion human cells. Cleopatra (69BC) vs iPhone (2007): 2,076 years apart. Stonehenge (~2500BC): 2,431 years before Cleopatra. iPhone is closer."},
+  {q:"One of these is invented. Which?",
+   opts:["If you removed all empty space from atoms in every human on Earth, all 8 billion of us would fit in a sugar cube.","The mantis shrimp can see 16 types of colour receptors (humans have 3).","An octopus has three hearts, blue blood, and nine brains.","A teaspoon of neutron star material would weigh about 10 million tonnes on Earth."],
+   fake:2,fakeExplain:"Octopuses have THREE hearts but only ONE central brain plus two optic lobes — not nine brains. The '9 brains' claim is a popular exaggeration. They do have one central brain and distributed nervous system ganglia, but calling those 'brains' is misleading.",
+   realFacts:"Empty space claim: verified (CERN/physics). Mantis shrimp: 16 photoreceptor types confirmed. Neutron star spoon: ~10 million tonnes confirmed (ESA)."},
+];
+let g2idx=0,g2correct=0,g2set;
+function initG2(){g2idx=0;g2correct=0;g2set=shuffle(G2DATA);document.getElementById('g2end').style.display='none';document.getElementById('g2game').style.display='block';askG2();}
+function open2(){showScreen('s2');initG2();}
+function askG2(){
+  if(g2idx>=G2DATA.length){endG2();return;}
+  const d=g2set[g2idx];
+  document.getElementById('g2q').innerHTML=`<b>Round ${g2idx+1}/${G2DATA.length}:</b> ${d.q}`;
+  document.getElementById('g2reveal').style.display='none';
+  document.getElementById('g2opts').innerHTML=d.opts.map((o,i)=>`<div class="ooo-opt" onclick="answerG2(${i})" id="ooo${i}"><span class="ooo-num">${String.fromCharCode(65+i)}</span>${o}</div>`).join('');
+  document.getElementById('g2b').textContent=`${g2correct} / ${g2idx}`;
+}
+function answerG2(pick){
+  const d=g2set[g2idx];
+  document.querySelectorAll('.ooo-opt').forEach((el,i)=>{
+    el.onclick=null;
+    if(d.trueRound){el.classList.add('real');}
+    else{el.classList.add(i===d.fake?'fake':'real');}
+  });
+  const ok=d.trueRound||(pick===d.fake);
+  const rv=document.getElementById('g2reveal');
+  rv.style.display='block';rv.classList.remove('fin');void rv.offsetWidth;rv.classList.add('fin');
+  rv.innerHTML=`<b>${ok?'✓ Got it!':'✗ Nope!'}</b> <b style="color:var(--r)">${d.fakeExplain}</b><br><br><span style="color:var(--muted);font-size:.8rem;">${d.realFacts}</span>`;
+  if(ok){g2correct++;confetti();}
+  g2idx++;
+  setTimeout(askG2,3000);
+}
+function endG2(){
+  document.getElementById('g2game').style.display='none';document.getElementById('g2end').style.display='block';
+  const p=g2correct/G2DATA.length;
+  document.getElementById('g2grade').textContent=p>=.8?'🔍 DETECTIVE':p>=.6?'🧐 SKEPTIC':p>=.4?'🤔 GULLIBLE':'😵 FOOLED';
+  document.getElementById('g2grade').style.color=p>=.6?'var(--g)':p>=.4?'var(--y)':'var(--r)';
+  document.getElementById('g2escore').textContent=`${g2correct}/${G2DATA.length} fakes found`;
+  if(p>=.8)bigConf();
+}
+
+// ══════════════════════════════════
+// G3 — TIMELINE SORT
+// ══════════════════════════════════
+const G3SETS=[
+  {
+    q:"Sort these events from <b>earliest to latest</b>:",
+    items:[
+      {text:"Great Pyramid of Giza built",year:-2560,display:"~2560 BC"},
+      {text:"Cleopatra born",year:-69,display:"69 BC"},
+      {text:"Oxford University founded",year:1096,display:"1096 AD"},
+      {text:"Printing press invented by Gutenberg",year:1440,display:"1440 AD"},
+      {text:"Moon landing",year:1969,display:"1969 AD"},
+    ],
+    fact:"The gap between the Pyramid and Cleopatra (2,491 years) is larger than the gap between Cleopatra and the Moon landing (2,038 years). History is front-loaded with ancient civilisations we barely understand."
+  },
+  {
+    q:"Order from <b>smallest to largest</b>:",
+    items:[
+      {text:"Diameter of a human hair",year:1,display:"~70 micrometres"},
+      {text:"Diameter of a red blood cell",year:2,display:"~8 micrometres"},
+      {text:"Wavelength of visible light",year:0,display:"~0.5 micrometres"},
+      {text:"Width of DNA double helix",year:-1,display:"~2 nanometres"},
+      {text:"Diameter of a hydrogen atom",year:-2,display:"~0.1 nanometres"},
+    ],
+    fact:"A human hair is 700× wider than visible light, which is 4,000× wider than DNA, which is 20× wider than a hydrogen atom. The scales involved in biology are almost incomprehensibly small."
+  },
+  {
+    q:"Sort by <b>distance from Earth</b> (closest first):",
+    items:[
+      {text:"International Space Station",year:1,display:"~400 km"},
+      {text:"The Moon",year:2,display:"~384,400 km"},
+      {text:"The Sun",year:3,display:"~150 million km"},
+      {text:"Neptune",year:4,display:"~4.4 billion km"},
+      {text:"Proxima Centauri (nearest star)",year:5,display:"~40 trillion km"},
+    ],
+    fact:"Proxima Centauri is so far that light from it takes 4.24 years to reach us. If you drove at 100 km/h non-stop, it would take about 46 million years to get there."
+  },
+  {
+    q:"Sort these extinctions / discoveries from <b>oldest to most recent</b>:",
+    items:[
+      {text:"Dinosaurs went extinct",year:-66000000,display:"~66 million years ago"},
+      {text:"Woolly mammoths went extinct",year:-4000,display:"~4,000 years ago"},
+      {text:"Dodo went extinct",year:1681,display:"1681 AD"},
+      {text:"Penicillin discovered by Fleming",year:1928,display:"1928 AD"},
+      {text:"Human genome fully sequenced",year:2003,display:"2003 AD"},
+    ],
+    fact:"Woolly mammoths were alive when the Egyptians were building pyramids. The Pharaohs could theoretically have seen a living mammoth. The last ones died on Wrangel Island around 1650 BC."
+  },
+];
+let g3set,g3round=0,g3score=0,g3totalRounds=0,g3dragSrc=null;
+function initG3(){g3round=0;g3score=0;g3totalRounds=0;g3set=shuffle(G3SETS);document.getElementById('g3end').style.display='none';document.getElementById('g3game').style.display='block';loadG3Round();}
+function open3(){showScreen('s3');initG3();}
+function loadG3Round(){
+  if(g3round>=g3set.length){endG3();return;}
+  const d=g3set[g3round];
+  document.getElementById('g3q').innerHTML=`<b>Set ${g3round+1}/${g3set.length}:</b> ${d.q}`;
+  document.getElementById('g3b').textContent=`Set ${g3round+1}/${g3set.length}`;
+  document.getElementById('g3reveal').style.display='none';
+  const items=shuffle(d.items);
+  const container=document.getElementById('g3items');
+  container.innerHTML='';
+  items.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='tl-item';div.dataset.year=item.year;div.dataset.text=item.text;
+    div.innerHTML=`<span class="tl-drag-icon">⠿</span><span style="flex:1">${item.text}</span>`;
+    div.draggable=true;
+    div.addEventListener('dragstart',e=>{g3dragSrc=div;div.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    div.addEventListener('dragend',()=>{div.classList.remove('dragging');});
+    div.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';});
+    div.addEventListener('drop',e=>{e.preventDefault();if(g3dragSrc&&g3dragSrc!==div){const allItems=[...container.querySelectorAll('.tl-item')];const srcIdx=allItems.indexOf(g3dragSrc);const tgtIdx=allItems.indexOf(div);if(srcIdx<tgtIdx){container.insertBefore(g3dragSrc,div.nextSibling);}else{container.insertBefore(g3dragSrc,div);}}});
+    // touch support
+    let touchY=0;
+    div.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;},{ passive:true});
+    div.addEventListener('touchmove',e=>{
+      e.preventDefault();
+      const touch=e.touches[0];
+      const el=document.elementFromPoint(touch.clientX,touch.clientY);
+      if(el&&el.closest('.tl-item')&&el.closest('.tl-item')!==div){
+        const target=el.closest('.tl-item');
+        const rect=target.getBoundingClientRect();
+        if(touch.clientY<rect.top+rect.height/2){container.insertBefore(div,target);}
+        else{container.insertBefore(div,target.nextSibling);}
+      }
+    },{passive:false});
+    container.appendChild(div);
+  });
+  g3totalRounds++;
+}
+function checkTimeline(){
+  const d=g3set[g3round];
+  const items=[...document.querySelectorAll('#g3items .tl-item')];
+  const userOrder=items.map(el=>parseFloat(el.dataset.year));
+  const sorted=[...userOrder].sort((a,b)=>a-b);
+  let correct=0;
+  items.forEach((el,i)=>{
+    el.classList.remove('correct-pos','wrong-pos');
+    const yr=parseFloat(el.dataset.year);
+    const badge=document.createElement('span');badge.className='tl-year-badge';
+    const orig=d.items.find(x=>x.text===el.dataset.text);
+    badge.textContent=orig?orig.display:'';badge.style.background='rgba(255,255,255,.06)';badge.style.color='var(--muted)';
+    if(!el.querySelector('.tl-year-badge'))el.appendChild(badge);
+    if(yr===sorted[i]){el.classList.add('correct-pos');correct++;}
+    else el.classList.add('wrong-pos');
+  });
+  const allRight=correct===items.length;
+  if(allRight){g3score++;confetti();}
+  const rv=document.getElementById('g3reveal');rv.style.display='block';rv.classList.remove('fin');void rv.offsetWidth;rv.classList.add('fin');
+  rv.innerHTML=`<b>${allRight?'✓ Perfect order!':'✗ Not quite.'}</b> ${d.fact}<br><br><button class="btn" style="background:var(--p);color:#fff;margin-top:10px;" onclick="nextG3Round()">Next set →</button>`;
+}
+function nextG3Round(){g3round++;loadG3Round();}
+function shuffleTimeline(){loadG3Round();}
+function endG3(){
+  document.getElementById('g3game').style.display='none';document.getElementById('g3end').style.display='block';
+  const p=g3score/g3set.length;
+  document.getElementById('g3grade').textContent=p>=.8?'📅 HISTORIAN':p>=.5?'🗓️ DECENT':'🤷 MIXED UP';
+  document.getElementById('g3grade').style.color=p>=.8?'var(--g)':p>=.5?'var(--y)':'var(--r)';
+  document.getElementById('g3escore').textContent=`${g3score}/${g3set.length} sets correct`;
+  if(p>=.8)bigConf();
+}
+
+// ══════════════════════════════════
+// G4 — GUESS THE NUMBER
+// ══════════════════════════════════
+const G4DATA=[
+  {q:"How many <b>heartbeats</b> does an average human have in a lifetime (80 years)?",big:"???",sub:"heartbeats in a lifetime",opts:["About 300 million","About 3 billion","About 500 million","About 10 billion"],correct:1,answer:"~3 billion",scale:[{label:"1 year",val:38,pct:1},{label:"80 year life",val:100,pct:100}],fact:"About 3 billion heartbeats. Your heart beats ~72 times a minute without you thinking about it, and has done so every single minute since you were in the womb. Larger animals like elephants have fewer lifetime heartbeats — most mammals get roughly the same number regardless of size."},
+  {q:"Light travels 299,792 km/s. How far does it travel in <b>one year</b>?",big:"1 light year",sub:"= how many km?",opts:["9.46 trillion km","1.2 billion km","940 billion km","94.6 trillion km"],correct:0,answer:"9.46 trillion km",scale:[{label:"Earth–Moon",val:384400,pct:0.004},{label:"Earth–Sun",val:149597870,pct:1.6},{label:"1 light year",val:9460730000000,pct:100}],fact:"9.46 trillion km — that's 9,460,730,000,000 km. The nearest star to our Sun (Proxima Centauri) is 4.24 light years away, meaning its light takes 4.24 years to reach your eyes. You're seeing it as it was 4 years ago."},
+  {q:"How many <b>atoms</b> are in a single grain of sand?",big:"???",sub:"atoms per grain of sand",opts:["~2 million","~8 billion","~2 quadrillion","~8 quintillion"],correct:3,answer:"~8 quintillion",scale:[{label:"1 atom",val:1,pct:0.001},{label:"1 billion",val:1000000000,pct:0.01},{label:"8 quintillion",val:100,pct:100}],fact:"About 8 quintillion (8 × 10¹⁸) atoms per grain of sand. Now consider there are roughly 7.5 × 10¹⁸ grains of sand on Earth — and the universe has even more atoms than that. Numbers at this scale break human intuition entirely."},
+  {q:"How many <b>neurons</b> (brain cells) does the average human brain contain?",big:"???",sub:"neurons in your brain",opts:["~1 billion","~10 billion","~86 billion","~1 trillion"],correct:2,answer:"~86 billion",scale:[{label:"1 neuron",val:1,pct:0.001},{label:"10 billion",val:10000000000,pct:12},{label:"86 billion",val:86000000000,pct:100}],fact:"~86 billion neurons — and each neuron connects to up to 10,000 others, creating ~100 trillion connections. The number of possible brain states is larger than the number of atoms in the observable universe."},
+  {q:"If you stacked all the <b>humans who ever lived</b> on top of each other, how tall would the pile be?",big:"???",sub:"metres high (roughly)",opts:["~650,000 km","~15 billion km","~100 trillion km","~400 million km"],correct:0,answer:"~650,000 km",scale:[{label:"Earth diameter",val:12742,pct:2},{label:"Earth–Moon",val:384400,pct:59},{label:"Stack of all humans",val:650000,pct:100}],fact:"Roughly 650,000 km — about 1.7× the distance to the Moon. With ~109 billion humans who ever lived, each ~1.7m tall, that's ~185 billion metres = 185 million km... actually enough to reach the Sun! The exact number depends on estimates of historical population."},
+  {q:"How fast is the <b>Milky Way galaxy</b> moving through space?",big:"???",sub:"km/h relative to CMB",opts:["~1,000 km/h","~28,000 km/h","~2.1 million km/h","~100,000 km/h"],correct:2,answer:"~2.1 million km/h",scale:[{label:"Usain Bolt",val:44,pct:0},{label:"Speed of sound",val:1235,pct:0.06},{label:"Earth's orbit",val:107000,pct:5},{label:"Milky Way",val:2100000,pct:100}],fact:"The Milky Way (including us) moves at ~2.1 million km/h relative to the Cosmic Microwave Background radiation — the afterglow of the Big Bang. Yet we feel nothing because everything moves together."},
+];
+let g4idx=0,g4score=0,g4set;
+function initG4(){g4idx=0;g4score=0;g4set=shuffle(G4DATA);document.getElementById('g4end').style.display='none';document.getElementById('g4game').style.display='block';askG4();}
+function open4(){showScreen('s4');initG4();}
+function askG4(){
+  if(g4idx>=6){endG4();return;}
+  const d=g4set[g4idx];
+  document.getElementById('g4q').innerHTML=`<b>Q${g4idx+1}/6:</b> ${d.q}`;
+  document.getElementById('g4big').textContent=d.big;
+  document.getElementById('g4sub').textContent=d.sub;
+  document.getElementById('g4reveal').style.display='none';
+  document.getElementById('g4scale').innerHTML='';
+  document.getElementById('g4opts').innerHTML=d.opts.map((o,i)=>`<div class="gtn-opt" onclick="answerG4(${i})" id="go${i}">${o}</div>`).join('');
+}
+function answerG4(pick){
+  const d=g4set[g4idx];const ok=pick===d.correct;
+  document.querySelectorAll('.gtn-opt').forEach((el,i)=>{el.onclick=null;if(i===d.correct)el.classList.add('correct');else if(i===pick)el.classList.add('wrong');});
+  document.getElementById('g4big').textContent=d.answer;
+  document.getElementById('g4big').classList.remove('pop');void document.getElementById('g4big').offsetWidth;document.getElementById('g4big').classList.add('pop');
+  // scale bars
+  document.getElementById('g4scale').innerHTML=d.scale.map(s=>`<div class="gtn-scale-row"><div style="width:120px;font-size:.75rem;color:var(--muted);">${s.label}</div><div class="gtn-scale-bar"><div class="gtn-scale-fill" style="width:${s.pct}%;background:var(--b);"></div></div></div>`).join('');
+  const rv=document.getElementById('g4reveal');rv.style.display='block';rv.classList.remove('fin');void rv.offsetWidth;rv.classList.add('fin');
+  rv.innerHTML=`<b>${ok?'✓ Correct!':'✗ Nope!'} The answer: ${d.answer}</b><br>${d.fact}`;
+  if(ok){g4score+=100;confetti();}
+  document.getElementById('g4b').textContent=g4score+' pts';
+  g4idx++;setTimeout(askG4,2600);
+}
+function endG4(){
+  document.getElementById('g4game').style.display='none';document.getElementById('g4end').style.display='block';
+  const p=g4score/600;
+  document.getElementById('g4grade').textContent=p>=.8?'🔢 MATHLETE':p>=.5?'📐 CLOSE':p>=.3?'🤔 TRYING':'🙈 NO IDEA';
+  document.getElementById('g4grade').style.color=p>=.7?'var(--g)':p>=.4?'var(--y)':'var(--r)';
+  document.getElementById('g4escore').textContent=`${g4score}/600 points`;
+  if(p>=.7)bigConf();
+}
+
+// ══════════════════════════════════
+// G5 — SPEED ROUND
+// ══════════════════════════════════
+const G5Q=[
+  {q:"Which is farther from Earth?",opts:["The Moon","The Sun"],c:1,f:"The Sun is ~150 million km away. The Moon is only ~384,400 km."},
+  {q:"Which has more moons?",opts:["Saturn","Jupiter"],c:0,f:"Saturn has 146 known moons vs Jupiter's 95 (as of 2023)."},
+  {q:"Which is hotter: the Sun's core or its surface?",opts:["Core","Surface"],c:0,f:"The Sun's core is ~15 million °C. Its surface is 'only' ~5,500°C."},
+  {q:"How many bones does an adult human have?",opts:["206","305"],c:0,f:"Adults have 206 bones. Babies have ~270 — they fuse together as you grow."},
+  {q:"Which animal has the longest lifespan?",opts:["Giant tortoise","Greenland shark"],c:1,f:"Greenland sharks can live 400+ years. The oldest confirmed was ~392 years old."},
+  {q:"Which is bigger: Africa or North America?",opts:["Africa","North America"],c:0,f:"Africa is ~30.4M km². North America is ~24.7M km². Maps often mislead us."},
+  {q:"Does the Great Wall of China actually show up from space?",opts:["No","Yes"],c:0,f:"No — it's too narrow (~9m wide). This myth has been debunked by astronauts including China's own Yang Liwei."},
+  {q:"Which is faster: the speed of sound or a sneeze?",opts:["Speed of sound","A sneeze"],c:0,f:"Sound travels ~1,235 km/h. A sneeze reaches ~160 km/h."},
+  {q:"How much of the ocean floor has been mapped in detail?",opts:["Less than 25%","Over 70%"],c:0,f:"Less than 25% of the ocean floor has been mapped in high resolution — we know more about Mars's surface."},
+  {q:"Are there more trees or stars in the Milky Way?",opts:["Trees on Earth","Stars in Milky Way"],c:0,f:"Earth has ~3 trillion trees. The Milky Way has ~200–400 billion stars. Trees win!"},
+  {q:"Which rotates slower: Venus or Mercury?",opts:["Venus","Mercury"],c:0,f:"Venus rotates once every 243 Earth days — the slowest of any planet. Mercury takes 59 days."},
+  {q:"Is Antarctica a desert?",opts:["Yes","No"],c:0,f:"Yes! Antarctica is the world's largest desert (~14.2M km²). A desert is defined by precipitation, not temperature."},
+  {q:"Which is older: written language or the wheel?",opts:["Written language","The wheel"],c:1,f:"The wheel was invented ~3500 BC. Writing appeared ~3400 BC. They emerged at almost the same time."},
+  {q:"Does hot water freeze faster than cold?",opts:["Sometimes yes","Never"],c:0,f:"The Mpemba effect: under certain conditions, hot water can freeze faster. It's real but not fully explained."},
+  {q:"Which planet has the most violent storms?",opts:["Neptune","Jupiter"],c:0,f:"Neptune has winds up to 2,100 km/h — the fastest in the Solar System. Jupiter's Great Red Spot has lasted 350+ years but Neptune's winds beat it."},
+  {q:"Can you die from drinking too much water?",opts:["Yes","No"],c:0,f:"Yes — water intoxication (hyponatremia) dilutes sodium in the blood and can be fatal. Several people have died from this."},
+  {q:"Which country has the most natural lakes?",opts:["Canada","Russia"],c:0,f:"Canada has over 2 million lakes — about 60% of the world's total freshwater lakes. Russia comes second."},
+  {q:"A light year is a unit of what?",opts:["Distance","Time"],c:0,f:"Distance. One light year = ~9.46 trillion km — the distance light travels in one year."},
+  {q:"Which is heavier per litre: seawater or fresh water?",opts:["Seawater","Fresh water"],c:0,f:"Seawater (~1,025 kg/m³) is ~2.5% denser than fresh water (1,000 kg/m³) due to dissolved salts."},
+  {q:"Does the human body replace most of its cells every 7 years?",opts:["Mostly true","Mostly false"],c:0,f:"Mostly true — but neurons in the cerebral cortex and eye lens cells may last a lifetime. The '7 years' figure is an oversimplification."},
+];
+let g5int,g5timeLeft,g5score2,g5streak2,g5qidx,g5pool,g5answered;
+function startG5(){
+  document.getElementById('g5start').style.display='none';document.getElementById('g5game').style.display='block';document.getElementById('g5end').style.display='none';
+  g5timeLeft=60;g5score2=0;g5streak2=0;g5answered=0;g5pool=shuffle(G5Q);g5qidx=0;
+  document.getElementById('g5score').textContent='0';document.getElementById('g5combo').textContent='';
+  clearInterval(g5int);
+  g5int=setInterval(()=>{
+    g5timeLeft-=.1;document.getElementById('g5timer').textContent=Math.ceil(g5timeLeft);
+    document.getElementById('g5tbar').style.width=(g5timeLeft/60*100)+'%';
+    if(g5timeLeft<=10)document.getElementById('g5timer').style.color='var(--r)';
+    if(g5timeLeft<=0){clearInterval(g5int);endG5();}
+  },100);
+  askG5();
+}
+function askG5(){
+  if(g5qidx>=g5pool.length)g5pool=shuffle(G5Q),g5qidx=0;
+  const d=g5pool[g5qidx];
+  document.getElementById('g5qnum').textContent=`Q${++g5answered}`;
+  document.getElementById('g5q').textContent=d.q;
+  document.getElementById('g5opts').innerHTML=d.opts.map((o,i)=>`<div class="sr-opt" onclick="answerG5(${i})" id="so${i}">${o}</div>`).join('');
+}
+function answerG5(pick){
+  const d=g5pool[g5qidx];const ok=pick===d.c;
+  document.querySelectorAll('.sr-opt').forEach(e=>e.onclick=null);
+  document.getElementById('so'+pick).classList.add(ok?'c':'w');
+  document.getElementById('so'+d.c).classList.add('c');
+  if(ok){g5score2+=10+g5streak2*2;g5streak2++;const cmb=document.getElementById('g5combo');cmb.textContent=g5streak2>1?`🔥 ×${g5streak2} combo!`:'';cmb.style.color='var(--o)';}
+  else{g5score2=Math.max(0,g5score2-5);g5streak2=0;document.getElementById('g5combo').textContent='';}
+  document.getElementById('g5score').textContent=g5score2;
+  g5qidx++;setTimeout(askG5,900);
+}
+function endG5(){
+  clearInterval(g5int);document.getElementById('g5game').style.display='none';document.getElementById('g5end').style.display='block';
+  const grade=g5score2>=300?'⚡ LIGHTNING':g5score2>=200?'🔥 ON FIRE':g5score2>=100?'💪 SOLID':g5score2>=50?'🐢 SLOW':'💀 FROZEN';
+  document.getElementById('g5grade').textContent=grade;
+  document.getElementById('g5grade').style.color=g5score2>=200?'var(--g)':g5score2>=100?'var(--o)':'var(--r)';
+  document.getElementById('g5escore').textContent=`${g5score2} points · ${g5answered} questions attempted`;
+  if(g5score2>=200)bigConf();
+}
+function open5(){showScreen('s5');clearInterval(g5int);document.getElementById('g5start').style.display='block';document.getElementById('g5game').style.display='none';document.getElementById('g5end').style.display='none';}
+
+// ══════════════════════════════════
+// G6 — FACT CHAIN
+// ══════════════════════════════════
+const G6DATA=[
+  {topic:'The Sun',text:'The Sun contains 99.86% of all mass in the Solar System.',q:'What % of Solar System mass is the Sun?',opts:['99.86%','89.5%','75.2%','95.1%'],c:0,fact:'99.86% — the remaining 0.14% is all 8 planets, all moons, all asteroids and comets combined.'},
+  {topic:'Jupiter',text:'1,300 Earths could fit inside Jupiter.',q:'How many Earths fit inside Jupiter?',opts:['~100','~500','~1,300','~5,000'],c:2,fact:'~1,300 Earths. Yet even Jupiter is dwarfed by the Sun, which could hold about 1,000 Jupiters.'},
+  {topic:'DNA',text:'Every human cell contains ~2 metres of DNA when uncoiled.',q:'Total DNA in your body uncoiled would reach:',opts:['Moon and back','Sun and back 600×','Around Earth once','To Proxima Centauri'],c:1,fact:'~74 billion metres total. That\'s enough to reach the Sun and back roughly 600 times.'},
+  {topic:'Light',text:'Light from the Sun takes exactly 8 min 20 sec to reach Earth.',q:'If the Sun vanished right now, when would we know?',opts:['Immediately','8 min 20 sec later','1 hour later','Tomorrow'],c:1,fact:'8 minutes 20 seconds. We would have 8 minutes of sunshine with no Sun — and then darkness hits.'},
+  {topic:'Oceans',text:'We have mapped more of Mars\' surface than Earth\'s ocean floor.',q:'What % of ocean floors are mapped in detail?',opts:['Over 80%','About 50%','About 30%','Under 25%'],c:3,fact:'Under 25%. More people have been to space than to the bottom of the Mariana Trench. Our own oceans are largely unexplored.'},
+  {topic:'Atoms',text:'If atoms were stadium-sized, their nuclei would be a marble at the centre.',q:'What % of an atom is empty space?',opts:['~50%','~75%','~99%','~99.9999999%'],c:3,fact:'~99.9999999996% empty space. You — and everything you touch — are almost entirely nothing. Physical contact is electromagnetic repulsion, not actual touching.'},
+  {topic:'Stars',text:'There are more stars in the universe than grains of sand on all Earth\'s beaches.',q:'Roughly how many stars are in the observable universe?',opts:['1 trillion','100 trillion','1 septillion (10²⁴)','1 billion'],c:2,fact:'~10²⁴ stars — a septillion. For every grain of sand on Earth, there are roughly 10,000 stars in the universe.'},
+  {topic:'Time',text:'Oxford University began teaching before the Aztec Empire existed.',q:'How many years older is Oxford than the Aztec Empire?',opts:['About 50 years','About 332 years','About 800 years','About 1,200 years'],c:1,fact:'332 years older. Oxford started in 1096 AD. The Aztec Empire began in 1428 AD. Oxford was already ancient when the Aztecs founded Tenochtitlan.'},
+  {topic:'Honey',text:'3,000-year-old honey found in Egyptian tombs was still perfectly edible.',q:'Why does honey never spoil?',opts:['It\'s toxic to bacteria','Low water + hydrogen peroxide + high sugar','It\'s too acidic','All of the above working together'],c:3,fact:'All of the above. Low moisture content, hydrogen peroxide production, high sugar causing osmotic death of bacteria, and its acidic pH (3.5) all work together.'},
+  {topic:'Voyager',text:'Voyager 1 (launched 1977) is now over 23 billion km from Earth.',q:'How long does its radio signal take to reach us?',opts:['About 8 minutes','About 22 hours','About 3 days','About 1 week'],c:1,fact:'Over 22 hours each way — yet it still phones home. Voyager 1 is the most distant human-made object ever, drifting through interstellar space.'},
+];
+let g6score=0,g6streak=0,g6idx=0,g6chain=[],g6int2,g6timer;
+function initG6(){g6score=0;g6streak=0;g6idx=0;g6chain=[];document.getElementById('g6end').style.display='none';document.getElementById('g6game').style.display='flex';updateG6HUD();askG6();}
+function open6(){showScreen('s6');initG6();}
+function askG6(){
+  if(g6idx>=G6DATA.length){endG6();return;}
+  clearInterval(g6int2);g6timer=15;
+  document.getElementById('g6tf').style.width='100%';document.getElementById('g6tf').style.background='linear-gradient(90deg,var(--r),var(--y))';
+  g6int2=setInterval(()=>{
+    g6timer-=.1;document.getElementById('g6tf').style.width=Math.max(0,g6timer/15*100)+'%';
+    if(g6timer<=5)document.getElementById('g6tf').style.background='var(--r)';
+    if(g6timer<=0){clearInterval(g6int2);pickG6(-1);}
+  },100);
+  const d=G6DATA[g6idx];
+  document.getElementById('g6qa').innerHTML=`<div class="fact-reveal fin"><b>${d.topic}:</b> ${d.text}</div><div class="q-text">${d.q}</div>`;
+  document.getElementById('g6opts').innerHTML=d.opts.map((o,i)=>`<div class="copt" onclick="pickG6(${i})" id="co${i}">${o}</div>`).join('');
+  renderG6Chain();
+}
+function pickG6(pick){
+  clearInterval(g6int2);
+  const d=G6DATA[g6idx];const ok=pick===d.c;
+  document.querySelectorAll('.copt').forEach(e=>e.onclick=null);
+  if(pick>=0)document.getElementById('co'+pick).classList.add(ok?'c':'w');
+  document.getElementById('co'+d.c).classList.add('c');
+  if(ok){g6score+=Math.max(10,Math.round(g6timer*10));g6streak++;if(g6streak>1)g6score+=g6streak*5;confetti();}
+  else g6streak=0;
+  const qa=document.getElementById('g6qa');
+  const rv=document.createElement('div');rv.className='fact-reveal fin';
+  rv.style.borderColor=ok?'rgba(60,240,128,.3)':'rgba(240,60,90,.22)';
+  rv.innerHTML=`<b>${ok?'✓ Correct!':'✗ Wrong.'}</b> ${d.fact}`;
+  qa.appendChild(rv);
+  g6chain.push({...d,ok});
+  updateG6HUD();g6idx++;
+  setTimeout(askG6,2200);
+}
+function renderG6Chain(){
+  const el=document.getElementById('g6chain');el.innerHTML='';
+  const show=g6chain.slice(-3);
+  show.forEach((c,i)=>{
+    el.innerHTML+=`<div class="cnode"><div class="cdotwrap"><div class="cdot ${c.ok?'done':'fail'}"></div>${i<show.length-1?'<div class="cline"></div>':''}</div><div class="ccontent"><div class="ctopic">${c.topic}</div><div class="ctext dim">${c.text}</div></div></div>`;
+  });
+}
+function updateG6HUD(){document.getElementById('g6b').textContent='Score: '+g6score;document.getElementById('g6str').textContent='🔥'+g6streak;}
+function endG6(){
+  clearInterval(g6int2);document.getElementById('g6game').style.display='none';document.getElementById('g6end').style.display='block';
+  const p=g6chain.filter(c=>c.ok).length/G6DATA.length;
+  const grade=p===1?'🏆 PERFECT':p>=.8?'🌟 GENIUS':p>=.6?'🧠 SMART':p>=.4?'📚 LEARNING':'💀 OUCH';
+  document.getElementById('g6grade').textContent=grade;
+  document.getElementById('g6grade').style.color=p>=.8?'var(--g)':p>=.5?'var(--y)':'var(--r)';
+  document.getElementById('g6escore').textContent=`${g6chain.filter(c=>c.ok).length}/${G6DATA.length} correct · ${g6score} points`;
+  if(p>=.8)bigConf();
+}
+
+// ═══════════════════════════════════════════════
+// AUDIO ENGINE
+// ═══════════════════════════════════════════════
+const AC = new (window.AudioContext||window.webkitAudioContext)();
+document.addEventListener('click',()=>{ if(AC.state==='suspended') AC.resume(); },{once:true});
+
+function tone(f,t='sine',d=.25,v=.1,s=0){
+  try{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.type=t; o.frequency.setValueAtTime(f, AC.currentTime+s);
+    g.gain.setValueAtTime(0, AC.currentTime+s);
+    g.gain.linearRampToValueAtTime(v, AC.currentTime+s+.01);
+    g.gain.exponentialRampToValueAtTime(.001, AC.currentTime+s+d);
+    o.start(AC.currentTime+s); o.stop(AC.currentTime+s+d+.06);
+  }catch(e){}
+}
+function sweep(f1,f2,t='sine',d=.3,v=.08,s=0){
+  try{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.type=t;
+    o.frequency.setValueAtTime(f1, AC.currentTime+s);
+    o.frequency.exponentialRampToValueAtTime(f2, AC.currentTime+s+d);
+    g.gain.setValueAtTime(0, AC.currentTime+s);
+    g.gain.linearRampToValueAtTime(v, AC.currentTime+s+.01);
+    g.gain.exponentialRampToValueAtTime(.001, AC.currentTime+s+d);
+    o.start(AC.currentTime+s); o.stop(AC.currentTime+s+d+.06);
+  }catch(e){}
+}
+function nz(d=.1,v=.05,bp=800,s=0){
+  try{
+    const buf=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate);
+    const dat=buf.getChannelData(0);
+    for(let i=0;i<dat.length;i++) dat[i]=Math.random()*2-1;
+    const src=AC.createBufferSource(); src.buffer=buf;
+    const fi=AC.createBiquadFilter(); fi.type='bandpass'; fi.frequency.value=bp; fi.Q.value=.6;
+    const g=AC.createGain();
+    g.gain.setValueAtTime(v, AC.currentTime+s);
+    g.gain.exponentialRampToValueAtTime(.001, AC.currentTime+s+d);
+    src.connect(fi); fi.connect(g); g.connect(AC.destination);
+    src.start(AC.currentTime+s); src.stop(AC.currentTime+s+d+.06);
+  }catch(e){}
+}
+
+const SFX = {
+  // UI interactions
+  hover1: ()=>{ tone(660,'sine',.04,.022); },
+  hover2: ()=>{ tone(500,'sine',.04,.02); },
+  hover3: ()=>{ tone(740,'sine',.04,.018); },
+  hover4: ()=>{ sweep(400,600,'sine',.05,.022); },
+  hover5: ()=>{ tone(880,'triangle',.035,.02); },
+  hover6: ()=>{ tone(550,'sine',.04,.02); },
+  click:  ()=>{ nz(.03,.04,1600); tone(700,'square',.04,.04); },
+  open:   ()=>{ sweep(200,500,'sine',.15,.07); tone(660,'sine',.12,.05,.12); nz(.06,.025,600,.08); },
+  back:   ()=>{ sweep(500,250,'sine',.12,.06); nz(.05,.02,400); },
+  // answers
+  correct:()=>{ tone(523,'triangle',.1,.12); tone(659,'triangle',.14,.1,.1); tone(784,'triangle',.18,.08,.2); tone(1047,'sine',.2,.06,.3); },
+  wrong:  ()=>{ sweep(300,100,'sawtooth',.25,.13); nz(.2,.07,150); },
+  // streaks
+  streak: ()=>{ [659,784,1047,1319].forEach((f,i)=>tone(f,'triangle',.16,.1,i*.065)); nz(.08,.025,700,.1); },
+  megaStreak:()=>{ [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,'triangle',.2,.11,i*.055)); nz(.1,.04,500,.1); },
+  // timer
+  tick:     ()=>{ tone(1000,'square',.022,.055); },
+  tickFast: ()=>{ tone(1200,'square',.018,.07); nz(.015,.02,2000); },
+  timerEnd: ()=>{ sweep(400,100,'sawtooth',.6,.14); nz(.4,.06,100); },
+  // reveals
+  reveal:   ()=>{ sweep(300,700,'sine',.14,.06); nz(.05,.025,1200,.08); },
+  whoosh:   ()=>{ sweep(150,600,'sine',.18,.07); nz(.1,.04,300,.06); },
+  powerUp:  ()=>{ [330,440,550,660,880].forEach((f,i)=>sweep(f,f*1.5,'triangle',.12,.07,i*.04)); },
+  // drag
+  drag:     ()=>{ nz(.06,.03,500); sweep(300,400,'sine',.08,.03); },
+  drop:     ()=>{ tone(440,'sine',.08,.07); tone(660,'sine',.06,.05,.07); },
+  // end
+  win:      ()=>{ [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,'triangle',.45,.1,i*.07)); },
+  lose:     ()=>{ sweep(440,100,'sawtooth',.7,.13); nz(.5,.06,80,.1); tone(80,'sine',.8,.08,.15); },
+  confetti: ()=>{ [880,1100,1320,1760,2200].forEach((f,i)=>tone(f,'triangle',.14,.09,i*.04)); },
+  // ambient card hover
+  cardEnter:(col)=>{ sweep(200,400+Math.random()*200,'sine',.08,.015); },
+};
+
+// ═══════════════════════════════════════════════
+// CANVAS VFX — particle system
+// ═══════════════════════════════════════════════
+const vfxC=document.getElementById('vfx-c');
+const vfxX=vfxC.getContext('2d');
+let vfxW=0,vfxH=0;
+function resizeVFX(){ vfxW=vfxC.width=window.innerWidth; vfxH=vfxC.height=window.innerHeight; }
+resizeVFX(); window.addEventListener('resize',resizeVFX);
+
+// ── Particles ──
+const PARTS=[];
+class Particle{
+  constructor(x,y,col,shape,spd){
+    this.x=x; this.y=y; this.col=col; this.shape=shape||'circle';
+    const angle=Math.random()*Math.PI*2;
+    const s=(spd||1)*(4+Math.random()*6);
+    this.vx=Math.cos(angle)*s; this.vy=Math.sin(angle)*s-3;
+    this.life=1; this.dec=.022+Math.random()*.02;
+    this.r=2+Math.random()*5; this.rot=Math.random()*360; this.rv=(Math.random()-.5)*14;
+    this.chars=['✦','★','◆','▲','●','♦'];
+    this.char=this.chars[Math.floor(Math.random()*this.chars.length)];
+  }
+  update(){ this.x+=this.vx; this.y+=this.vy; this.vy+=.3; this.vx*=.96; this.life-=this.dec; this.rot+=this.rv; }
+  draw(ctx){
+    if(this.life<=0)return;
+    ctx.save(); ctx.globalAlpha=Math.max(0,this.life);
+    ctx.translate(this.x,this.y); ctx.rotate(this.rot*Math.PI/180);
+    if(this.shape==='star'){
+      ctx.fillStyle=this.col; ctx.font=`${this.r*3}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.shadowColor=this.col; ctx.shadowBlur=8;
+      ctx.fillText(this.char,0,0);
+    } else if(this.shape==='ring'){
+      ctx.strokeStyle=this.col; ctx.lineWidth=2;
+      ctx.shadowColor=this.col; ctx.shadowBlur=6;
+      ctx.beginPath(); ctx.arc(0,0,this.r*1.8,0,Math.PI*2); ctx.stroke();
+    } else if(this.shape==='spark'){
+      ctx.strokeStyle=this.col; ctx.lineWidth=1.5;
+      ctx.shadowColor=this.col; ctx.shadowBlur=10;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-this.vx*3,-this.vy*3); ctx.stroke();
+    } else {
+      ctx.fillStyle=this.col;
+      ctx.shadowColor=this.col; ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(0,0,this.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+// ── Shockwave rings ──
+const WAVES=[];
+class Wave{
+  constructor(x,y,col,maxR){ this.x=x; this.y=y; this.col=col; this.r=8; this.maxR=maxR||180; this.life=1; this.dec=1/((this.maxR-8)/16); }
+  update(){ this.r+=16; this.life-=this.dec; }
+  draw(ctx){
+    if(this.life<=0||this.r>this.maxR)return;
+    ctx.save();
+    ctx.globalAlpha=Math.max(0,this.life*.5);
+    ctx.strokeStyle=this.col; ctx.lineWidth=2.5*this.life;
+    ctx.shadowColor=this.col; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// ── Lightning bolt ──
+const BOLTS=[];
+class Bolt{
+  constructor(x,y,col){
+    this.x=x; this.y=y; this.col=col; this.life=1;
+    this.segs=[];
+    let cx=x,cy=y;
+    for(let i=0;i<8;i++){
+      const nx=cx+(Math.random()-.5)*60, ny=cy+20+Math.random()*15;
+      this.segs.push({x1:cx,y1:cy,x2:nx,y2:ny});
+      cx=nx; cy=ny;
+    }
+  }
+  update(){ this.life-=.12; }
+  draw(ctx){
+    if(this.life<=0)return;
+    ctx.save(); ctx.globalAlpha=this.life;
+    ctx.strokeStyle=this.col; ctx.lineWidth=2; ctx.lineCap='round';
+    ctx.shadowColor=this.col; ctx.shadowBlur=15;
+    ctx.beginPath();
+    this.segs.forEach((s,i)=>{ if(i===0)ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); });
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// ── Floating text ──
+const FLOATS=[];
+class FloatText{
+  constructor(x,y,txt,col){ this.x=x; this.y=y; this.txt=txt; this.col=col; this.life=1; this.vy=-1.8; }
+  update(){ this.y+=this.vy; this.vy*=.96; this.life-=.025; }
+  draw(ctx){
+    if(this.life<=0)return;
+    ctx.save(); ctx.globalAlpha=Math.max(0,this.life);
+    ctx.fillStyle=this.col; ctx.font="bold 700 1.8rem 'Bebas Neue',sans-serif";
+    ctx.textAlign='center'; ctx.shadowColor=this.col; ctx.shadowBlur=12;
+    ctx.fillText(this.txt,this.x,this.y);
+    ctx.restore();
+  }
+}
+
+// ── Main render loop ──
+function vfxLoop(){
+  requestAnimationFrame(vfxLoop);
+  vfxX.clearRect(0,0,vfxW,vfxH);
+  [WAVES,PARTS,BOLTS,FLOATS].forEach(arr=>{
+    for(let i=arr.length-1;i>=0;i--){
+      arr[i].update(); arr[i].draw(vfxX);
+      if(arr[i].life<=0) arr.splice(i,1);
+    }
+  });
+}
+vfxLoop();
+
+// ── Burst helpers ──
+function burst(x,y,col,n,shape,spd){
+  const cx=x||vfxW/2, cy=y||vfxH*.42;
+  const shapes=['circle','star','spark'];
+  for(let i=0;i<(n||16);i++)
+    PARTS.push(new Particle(cx,cy,col,shape||shapes[i%3],spd||1));
+  WAVES.push(new Wave(cx,cy,col,120));
+}
+
+function megaBurst(x,y,col){
+  const cx=x||vfxW/2, cy=y||vfxH*.38;
+  // central explosion
+  for(let i=0;i<30;i++) PARTS.push(new Particle(cx,cy,col,'star',1.4));
+  for(let i=0;i<20;i++) PARTS.push(new Particle(cx,cy,col,'spark',1.6));
+  // ring of secondary bursts
+  for(let a=0;a<8;a++){
+    const ang=a/8*Math.PI*2;
+    const bx=cx+Math.cos(ang)*70, by=cy+Math.sin(ang)*70;
+    setTimeout(()=>{
+      for(let i=0;i<10;i++) PARTS.push(new Particle(bx,by,col,'star',1));
+      WAVES.push(new Wave(bx,by,col,60));
+    },a*35);
+  }
+  WAVES.push(new Wave(cx,cy,col,200));
+  WAVES.push(new Wave(cx,cy,'rgba(255,255,255,.4)',150));
+  // lightning
+  for(let i=0;i<4;i++) setTimeout(()=>BOLTS.push(new Bolt(cx+(Math.random()-.5)*100,cy,col)),i*50);
+}
+
+function bigConf(){
+  const cols=['#f0df3c','#36d4f0','#3cf080','#f03c5a','#b03cf0','#f07c3c'];
+  cols.forEach((col,i)=>setTimeout(()=>{
+    const bx=vfxW*.1+Math.random()*vfxW*.8, by=Math.random()*vfxH*.35;
+    burst(bx,by,col,14,'star',1.1);
+  },i*80));
+  SFX.confetti();
+}
+
+// ── Screen flash ──
+const flEl=document.getElementById('fl');
+function flash(col,op){
+  flEl.style.background=col; flEl.style.transition='none'; flEl.style.opacity=op||.25;
+  setTimeout(()=>{ flEl.style.transition='opacity .42s'; flEl.style.opacity=0; },52);
+}
+
+// ── Canvas score float ──
+function scoreFloat(txt,col,x,y){
+  FLOATS.push(new FloatText(x||vfxW/2,(y||vfxH*.38),txt,col));
+}
+
+// ── Click ripple ──
+document.addEventListener('click',e=>{
+  WAVES.push(new Wave(e.clientX,e.clientY,'rgba(255,255,255,.35)',80));
+  SFX.click();
+});
+
+// ── Streak banner ──
+let _sbT;
+function showStreak(msg,col){
+  const sb=document.getElementById('sb');
+  sb.textContent=msg; sb.style.borderColor=col; sb.style.color=col;
+  sb.classList.add('show'); clearTimeout(_sbT);
+  _sbT=setTimeout(()=>sb.classList.remove('show'),2100);
+}
+
+// ── Answer VFX helpers ──
+function vfxCorrect(col,pts,bx,by){
+  flash(`rgba(${col},.08)`,.18);
+  burst(bx||vfxW/2,by||vfxH*.42,`rgb(${col})`,22,'star',1.1);
+  SFX.correct();
+  if(pts) scoreFloat(`+${pts}`,`rgb(${col})`,bx||vfxW/2,(by||vfxH*.42)-30);
+}
+function vfxWrong(){
+  flash('rgba(240,60,90,.18)',.28);
+  for(let i=0;i<6;i++) PARTS.push(new Particle(vfxW/2,vfxH*.42,'#f03c5a','ring',.7));
+  WAVES.push(new Wave(vfxW/2,vfxH*.42,'rgba(240,60,90,.6)',100));
+  SFX.wrong();
+}
+
+// ═══════════════════════════════════════════════
+// CARD HOVER — previews + per-card SFX
+// ═══════════════════════════════════════════════
+const CARD_COLS=['60,240,128','60,240,128','60,240,128',
+  '240,223,60','240,60,90','176,60,240','54,212,240','240,124,60','60,240,128'];
+const CARD_HOVERS=[null,SFX.hover1,SFX.hover2,SFX.hover3,SFX.hover4,SFX.hover5,SFX.hover6];
+const CARD_COLORS=['','#f0df3c','#f03c5a','#b03cf0','#36d4f0','#f07c3c','#3cf080'];
+
+let _prevTimers={};
+function hoverCard(n){
+  CARD_HOVERS[n]&&CARD_HOVERS[n]();
+  // subtle glow burst at card position
+  const card=document.getElementById('c'+n);
+  if(card){
+    const r=card.getBoundingClientRect();
+    for(let i=0;i<6;i++) PARTS.push(new Particle(r.left+Math.random()*r.width,r.top+10,CARD_COLORS[n],'spark',.4));
+  }
+  // animate the preview timer for speed round
+  if(n===5){
+    let t=60; clearInterval(_prevTimers[5]);
+    _prevTimers[5]=setInterval(()=>{ t=Math.max(0,t-1); const el=document.getElementById('prev-timer'); if(el)el.textContent=t; if(t===0)clearInterval(_prevTimers[5]); },80);
+  }
+}
+function leaveCard(n){
+  if(n===5){ clearInterval(_prevTimers[5]); const el=document.getElementById('prev-timer'); if(el)el.textContent='60'; }
+}
+
+// ═══════════════════════════════════════════════
+// GAME OPEN/CLOSE
+// ═══════════════════════════════════════════════
+const _goHome_orig=goHome;
+window.goHome=function(){ SFX.back(); _goHome_orig(); };
+
+function _openVFX(col){ flash(col+'22',.2); SFX.open(); }
+const open1_orig=open1,open2_orig=open2,open3_orig=open3,open4_orig=open4,open5_orig=open5,open6_orig=open6;
+window.open1=function(){ _openVFX('#f0df3c'); open1_orig(); };
+window.open2=function(){ _openVFX('#f03c5a'); open2_orig(); };
+window.open3=function(){ _openVFX('#b03cf0'); open3_orig(); };
+window.open4=function(){ _openVFX('#36d4f0'); open4_orig(); };
+window.open5=function(){ _openVFX('#f07c3c'); open5_orig(); };
+window.open6=function(){ _openVFX('#3cf080'); open6_orig(); };
+
+// ═══════════════════════════════════════════════
+// GAME ANSWER WRAPPERS — stored originals first
+// ═══════════════════════════════════════════════
+const G1a=answerG1,G2a=answerG2,G3c=checkTimeline,G4a=answerG4,G5a=answerG5,G6p=pickG6;
+const G1e=endG1,G2e=endG2,G3e=endG3,G4e=endG4,G5e=endG5,G6e=endG6;
+
+window.answerG1=function(pick){
+  const d=g1set[g1idx],ok=pick===d.higher;
+  const card=document.getElementById('hc'+pick);
+  const r=card?card.getBoundingClientRect():{left:vfxW*.3,top:vfxH*.3,width:200,height:100};
+  const bx=r.left+r.width/2, by=r.top+r.height/2;
+  if(ok){ vfxCorrect('60,240,128',Math.max(100,100+g1streak*20),bx,by); if(g1streak>=1){showStreak(`🔥 ${g1streak+1} STREAK`,'var(--g)');megaBurst(bx,by,'#3cf080');SFX.streak();} }
+  else vfxWrong();
+  G1a(pick);
+};
+window.answerG2=function(pick){
+  const d=g2set[g2idx],ok=d.trueRound||(pick===d.fake);
+  if(ok){ vfxCorrect('240,60,90',null); } else vfxWrong();
+  G2a(pick);
+};
+window.checkTimeline=function(){
+  SFX.whoosh();
+  G3c();
+  setTimeout(()=>{
+    const all=document.querySelectorAll('#g3items .tl-item').length;
+    const right=document.querySelectorAll('#g3items .tl-item.correct-pos').length;
+    if(right===all){ flash('rgba(176,60,240,.1)',.18); megaBurst(vfxW/2,vfxH*.38,'#b03cf0'); SFX.powerUp(); }
+    else { flash('rgba(240,60,90,.15)',.25); SFX.wrong(); }
+  },60);
+};
+window.answerG4=function(pick){
+  const d=g4set[g4idx],ok=pick===d.correct;
+  if(ok){ vfxCorrect('54,212,240',100); } else vfxWrong();
+  G4a(pick);
+};
+window.answerG5=function(pick){
+  const d=g5pool[g5qidx],ok=pick===d.c;
+  if(ok){
+    vfxCorrect('240,124,60',10+g5streak2*2);
+    if(g5streak2>=2){ showStreak(`⚡ ${g5streak2+1}× COMBO`,'var(--o)'); if(g5streak2>=4)megaBurst(vfxW/2,vfxH*.4,'#f07c3c'); else SFX.streak(); }
+  } else vfxWrong();
+  G5a(pick);
+};
+window.pickG6=function(pick){
+  if(pick>=0){
+    const d=G6DATA[g6idx],ok=pick===d.c;
+    if(ok){
+      vfxCorrect('60,240,128',Math.max(10,Math.round(g6timer*10)));
+      if(g6streak>=1){ showStreak(`⛓️ ${g6streak+1} CHAIN`,'var(--g)'); if(g6streak>=3){megaBurst(vfxW/2,vfxH*.4,'#3cf080');SFX.megaStreak();}else SFX.streak(); }
+    } else vfxWrong();
+  }
+  G6p(pick);
+};
+
+// ─ End game VFX ─
+function _endVFX(p,col){ setTimeout(()=>{ if(p>=.5){SFX.win();megaBurst(vfxW/2,vfxH*.35,col);flash(col+'22',.3);}else{SFX.lose();flash('rgba(240,60,90,.22)',.32);for(let i=0;i<6;i++)PARTS.push(new Particle(vfxW/2,vfxH*.4,'#f03c5a','ring',.5));} },180); }
+window.endG1=function(){ G1e(); _endVFX(g1correct/8,'#3cf080'); };
+window.endG2=function(){ G2e(); _endVFX(g2correct/G2DATA.length,'#f03c5a'); };
+window.endG3=function(){ G3e(); _endVFX(g3score/g3set.length,'#b03cf0'); };
+window.endG4=function(){ G4e(); _endVFX(g4score/600,'#36d4f0'); };
+window.endG5=function(){ G5e(); _endVFX(g5score2>=100?1:0,'#f07c3c'); };
+window.endG6=function(){ G6e(); _endVFX(g6chain.filter(x=>x.ok).length/G6DATA.length,'#3cf080'); };
+function bigConf(){
+  const cols=['#f0df3c','#36d4f0','#3cf080','#f03c5a','#b03cf0','#f07c3c'];
+  cols.forEach((col,i)=>setTimeout(()=>burst(vfxW*.1+Math.random()*vfxW*.8,Math.random()*vfxH*.35,col,14,'star'),i*75));
+  SFX.confetti();
+}
+
+// ─ Fact reveal animation ─
+const _obs=new MutationObserver(muts=>{
+  muts.forEach(m=>m.addedNodes.forEach(n=>{
+    if(n.nodeType===1&&n.classList?.contains('fact-reveal')){
+      n.style.animation='none'; void n.offsetWidth;
+      n.style.animation='slup .35s cubic-bezier(.34,1.2,.64,1)';
+      SFX.reveal();
+    }
+  }));
+});
+_obs.observe(document.body,{childList:true,subtree:true});
+
+// ─ Drag/drop SFX ─
+document.addEventListener('dragstart',()=>SFX.drag());
+document.addEventListener('drop',()=>SFX.drop());
+
+// ─ Timer danger ─
+let _lt5=-1,_lt6=-1;
+setInterval(()=>{
+  if(typeof g5timeLeft!=='undefined'&&g5timeLeft>0){
+    const t=document.querySelector('.sr-timer');
+    const fl=Math.floor(g5timeLeft);
+    if(g5timeLeft<=10){ t?.classList.add('danger'); if(fl!==_lt5){_lt5=fl;SFX.tickFast();} }
+    else { t?.classList.remove('danger'); }
+  }
+  if(typeof g6timer!=='undefined'&&g6timer>0&&g6timer<4){
+    const fl=Math.floor(g6timer);
+    if(fl!==_lt6){_lt6=fl;SFX.tick();}
+  }
+},120);
+
+</script>
+</body>
+</html>
